@@ -17,6 +17,16 @@ func TestUsesRemoteMuxForHLSSelection(t *testing.T) {
 	}
 }
 
+func TestUsesRemoteMuxForAnExtensionlessHLSDelivery(t *testing.T) {
+	selection := &selector.Selection{
+		Video: typetype.VideoStreamItem{URL: "http://server:8080/media/m1_video", DeliveryMethod: "hls"},
+		Audio: typetype.AudioStreamItem{URL: "http://server:8080/media/m1_audio", DeliveryMethod: "progressive"},
+	}
+	if !usesRemoteMux(selection) {
+		t.Fatal("expected an HLS delivery to use remote mux")
+	}
+}
+
 func TestUsesRemoteMuxSkipsProgressiveSelection(t *testing.T) {
 	selection := &selector.Selection{
 		Video: typetype.VideoStreamItem{URL: "https://media.example/video.mp4"},

@@ -73,7 +73,8 @@ func mergeRemote(ctx context.Context, muxer string, videoURL string, audioURL st
 }
 
 func usesRemoteMux(selection *selector.Selection) bool {
-	return isHLS(selection.Video.URL) || isHLS(selection.Audio.URL)
+	return selection.Video.DeliveryMethod == "hls" || selection.Audio.DeliveryMethod == "hls" ||
+		isHLS(selection.Video.URL) || isHLS(selection.Audio.URL)
 }
 
 func isHLS(rawURL string) bool {

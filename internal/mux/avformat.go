@@ -26,6 +26,8 @@ static void tt_set_error(char** err, int code, const char* prefix) {
 static int tt_open_input(AVFormatContext** ctx, const char* path, const char* headers, char** err) {
 	AVDictionary* opts = NULL;
 	if (headers && headers[0]) av_dict_set(&opts, "headers", headers, 0);
+	av_dict_set(&opts, "extension_picky", "0", 0);
+	av_dict_set(&opts, "allowed_segment_extensions", "ALL", 0);
 	int ret = avformat_open_input(ctx, path, NULL, &opts);
 	av_dict_free(&opts);
     if (ret < 0) {
