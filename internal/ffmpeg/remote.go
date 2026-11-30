@@ -8,10 +8,16 @@ import (
 	"strings"
 )
 
-func DownloadRemote(ctx context.Context, videoURL string, audioURL string, outputPath string) error {
+// Input is one remote track; HLS tells ffmpeg to accept playlist segments without a known extension.
+type Input struct {
+	URL string
+	HLS bool
+}
+
+func DownloadRemote(ctx context.Context, video Input, audio Input, outputPath string) error {
 	args := []string{"-y", "-hide_banner", "-loglevel", "error"}
-	args = append(args, remoteInput(videoURL)...)
-	args = append(args, remoteInput(audioURL)...)
+	args = append(args, remoteInput(video)...)
+	args = append(args, remoteInput(audio)...)
 	args = append(args, "-c", "copy", "-map", "0:v:0", "-map", "1:a:0", outputPath)
 	output, err := exec.CommandContext(ctx, "ffmpeg", args...).CombinedOutput()
 	if err != nil {
@@ -20,8 +26,8 @@ func DownloadRemote(ctx context.Context, videoURL string, audioURL string, outpu
 	return nil
 }
 
-func DownloadRemoteAudio(ctx context.Context, audioURL string, outputPath string) error {
-	args := remoteAudioArgs(audioURL, outputPath)
+func DownloadRemoteAudio(ctx context.Context, audio Input, outputPath string) error {
+	args := remoteAudioArgs(audio, outputPath)
 	output, err := exec.CommandContext(ctx, "ffmpeg", args...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("ffmpeg remote audio download failed: %w: %s", err, strings.TrimSpace(string(output)))
@@ -29,15 +35,16 @@ func DownloadRemoteAudio(ctx context.Context, audioURL string, outputPath string
 	return nil
 }
 
-func remoteAudioArgs(audioURL string, outputPath string) []string {
+func remoteAudioArgs(audio Input, outputPath string) []string {
 	args := []string{"-y", "-hide_banner", "-loglevel", "error"}
-	args = append(args, remoteInput(audioURL)...)
+	args = append(args, remoteInput(audio)...)
 	return append(args, "-c", "copy", "-map", "0:a:0", "-vn", outputPath)
 }
 
-func remoteInput(rawURL string) []string {
+func remoteInput(input Input) []string {
+	rawURL := input.URL
 	args := []string{"-user_agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/122 Safari/537.36"}
-	if strings.Contains(rawURL, "/proxy/nicovideo") {
+	if input.HLS || strings.Contains(rawURL, "/proxy/nicovideo") {
 		args = append(args, "-extension_picky", "0", "-allowed_segment_extensions", "ALL")
 	}
 	parsed, err := url.Parse(rawURL)

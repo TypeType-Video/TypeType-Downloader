@@ -46,3 +46,16 @@ func TestMediaPathStripsFragment(t *testing.T) {
 		t.Fatalf("mediaPath() = %q, want %q", got, want)
 	}
 }
+
+func TestNicoSourceSeesEveryNicoNicoLink(t *testing.T) {
+	for raw, want := range map[string]bool{
+		"https://www.nicovideo.jp/watch/sm9":          true,
+		"https://nico.ms/sm9":                         true,
+		"https://www.bilibili.com/video/BV1DMZFBFEx7": false,
+		"https://www.youtube.com/watch?v=WhWc3b3KhnY": false,
+	} {
+		if got := nicoSource(raw); got != want {
+			t.Errorf("nicoSource(%q) = %v", raw, got)
+		}
+	}
+}
