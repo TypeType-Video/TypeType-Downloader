@@ -99,7 +99,7 @@ func (s *S3Store) Save(ctx context.Context, localPath string, objectKey string) 
 func (s *S3Store) ServeHTTP(w http.ResponseWriter, r *http.Request, saved Saved, fileName string) error {
 	values := make(map[string][]string)
 	if fileName != "" {
-		values["response-content-disposition"] = []string{`attachment; filename="` + fileName + `"`}
+		values["response-content-disposition"] = []string{Disposition(fileName)}
 	}
 	url, err := s.presign.PresignedGetObject(r.Context(), s.cfg.Bucket, saved.Location, s.cfg.URLTTL, values)
 	if err != nil {
