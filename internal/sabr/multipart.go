@@ -120,6 +120,6 @@ func downloadPart(
 }
 
 const (
-	maxConcurrentPartDownloads = 3
+	maxConcurrentPartDownloads = 8
 	partAttempts               = 3
 )
