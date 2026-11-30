@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"strings"
+	"unicode"
 )
 
 // Disposition names the attachment twice: an ASCII filename for clients that only read that one, and the real
@@ -19,7 +20,7 @@ func Disposition(fileName string) string {
 		}
 	}
 	base := strings.Trim(ascii.String(), "_")
-	if base == "" {
+	if !strings.ContainsFunc(base, func(r rune) bool { return r < 0x80 && (unicode.IsLetter(r) || unicode.IsDigit(r)) }) {
 		base = "download"
 	}
 	return `attachment; filename="` + base + ext + `"; filename*=UTF-8''` + url.PathEscape(fileName)
