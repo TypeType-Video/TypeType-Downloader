@@ -55,14 +55,20 @@ func applyProgress(response *Response, progress Progress) {
 	if progress.Stage != "" {
 		response.Stage = &progress.Stage
 	}
+	if progress.DownloadedBytes > 0 || progress.TotalBytes > 0 {
+		response.DownloadedBytes = &progress.DownloadedBytes
+	}
 	if progress.TotalBytes > 0 {
-		percent := int(progress.DownloadedBytes * 100 / progress.TotalBytes)
+		percent := int(min(progress.DownloadedBytes, progress.TotalBytes) * 100 / progress.TotalBytes)
 		response.ProgressPercent = &percent
 		response.TotalBytes = &progress.TotalBytes
-		response.DownloadedBytes = &progress.DownloadedBytes
 	}
 	if progress.SpeedBytesPerSecond > 0 {
 		response.SpeedBytesPerSecond = &progress.SpeedBytesPerSecond
+		if left := progress.TotalBytes - progress.DownloadedBytes; progress.TotalBytes > 0 && left >= 0 {
+			eta := (left + progress.SpeedBytesPerSecond - 1) / progress.SpeedBytesPerSecond
+			response.ETASeconds = &eta
+		}
 	}
 }
 

@@ -12,6 +12,7 @@ func TestEffectiveRangeModeForcesHeaderForProxyAndProviderMedia(t *testing.T) {
 	}{
 		{"server proxy", "http://typetype-server:8080/proxy?url=https%3A%2F%2Fexample.com%2Fv.mp4"},
 		{"nico proxy", "http://typetype-server:8080/proxy/nicovideo?url=https%3A%2F%2Fexample.com%2Fv.ts"},
+		{"go server media", "http://typetype-server:8080/media/m1_1QPRUfIbI63iGX9kLfWAU0HX"},
 		{"bilibili", "https://upos-hz-mirrorakam.akamaized.net/video.m4s?deadline=100"},
 		{"nico", "https://delivery.domand.nicovideo.jp/hlsbid/abc/seg.ts"},
 	}

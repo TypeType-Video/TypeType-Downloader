@@ -3,6 +3,8 @@ package artifact
 import (
 	"path/filepath"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type Paths struct {
@@ -31,6 +33,8 @@ func Build(dataDir string, jobID string, title string, container string) Paths {
 	}
 }
 
+const maxNameBytes = 150
+
 func SafeName(value string) string {
 	value = strings.TrimSpace(value)
 	if value == "" {
@@ -38,15 +42,14 @@ func SafeName(value string) string {
 	}
 	var builder strings.Builder
 	for _, r := range value {
-		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+		if builder.Len()+utf8.RuneLen(r) > maxNameBytes {
+			break
+		}
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.Is(unicode.Mn, r) || r == '-' || r == '_' || r == '.' {
 			builder.WriteRune(r)
 			continue
 		}
-		if r == '-' || r == '_' || r == '.' {
-			builder.WriteRune(r)
-			continue
-		}
-		if builder.Len() > 0 && builder.String()[builder.Len()-1] != '_' {
+		if s := builder.String(); s != "" && s[len(s)-1] != '_' {
 			builder.WriteByte('_')
 		}
 	}

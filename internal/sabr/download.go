@@ -119,10 +119,8 @@ func downloadPartCount(options Options) int {
 		return 1
 	}
 	switch {
-	case options.ExpectedBytes >= 256<<20:
-		return 12
-	case options.ExpectedBytes >= 128<<20:
-		return 6
+	case options.ExpectedBytes >= 64<<20:
+		return 8
 	case options.ExpectedBytes >= 16<<20:
 		return 4
 	case options.ExpectedBytes >= 4<<20:
@@ -143,4 +141,4 @@ func retryDelay(ctx context.Context, attempt int) error {
 	}
 }
 
-const maxDownloadParts = 12
+const maxDownloadParts = 8

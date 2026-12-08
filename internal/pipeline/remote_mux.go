@@ -73,7 +73,21 @@ func mergeRemote(ctx context.Context, muxer string, videoURL string, audioURL st
 }
 
 func usesRemoteMux(selection *selector.Selection) bool {
-	return isHLS(selection.Video.URL) || isHLS(selection.Audio.URL)
+	return hlsTrack(selection.Video.DeliveryMethod, selection.Video.URL) || hlsTrack(selection.Audio.DeliveryMethod, selection.Audio.URL)
+}
+
+func hlsTrack(deliveryMethod string, rawURL string) bool {
+	return deliveryMethod == "hls" || isHLS(rawURL)
+}
+
+// nicoSource tells a NicoNico video: the server lists its audio as progressive although it is an HLS rendition.
+func nicoSource(rawURL string) bool {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	return host == "nico.ms" || host == "nicovideo.jp" || strings.HasSuffix(host, ".nicovideo.jp")
 }
 
 func isHLS(rawURL string) bool {

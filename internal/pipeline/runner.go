@@ -68,7 +68,8 @@ func (r *Runner) run(ctx context.Context, id string, record *job.Record) error {
 	if usesRemoteMux(selection) {
 		return r.runRemoteMux(ctx, id, stream.Title, selection)
 	}
-	if selection.Video.ContentLength <= 0 || selection.Audio.ContentLength <= 0 {
+	if !r.knowSize(ctx, selection.Video.URL, &selection.Video.ContentLength) ||
+		!r.knowSize(ctx, selection.Audio.URL, &selection.Audio.ContentLength) {
 		return r.runRemote(ctx, id, stream.Title, selection)
 	}
 	paths := artifact.Build(r.cfg.DataDir, id, stream.Title, selection.Container)
@@ -133,8 +134,9 @@ func (r *Runner) runAudioOnly(ctx context.Context, id string, record *job.Record
 	if selection.Audio.DeliveryMethod == "sabr" {
 		return r.runSABRAudio(ctx, id, record, stream.Title, selection)
 	}
-	if selection.Audio.ContentLength <= 0 {
-		return r.runRemoteAudio(ctx, id, stream.Title, selection)
+	if hls := hlsTrack(selection.Audio.DeliveryMethod, selection.Audio.URL) || nicoSource(record.URL); hls ||
+		!r.knowSize(ctx, selection.Audio.URL, &selection.Audio.ContentLength) {
+		return r.runRemoteAudio(ctx, id, stream.Title, selection, hls)
 	}
 	paths := artifact.Build(r.cfg.DataDir, id, stream.Title, selection.Container)
 	preserveOutput := false

@@ -55,3 +55,8 @@ func parseContentRangeSize(value string) (int64, error) {
 	}
 	return size, nil
 }
+
+// ProbeSize asks the source for its size with a one-byte range request.
+func ProbeSize(ctx context.Context, client *http.Client, rawURL string, mode string) (int64, error) {
+	return probeSourceSize(ctx, client, rawURL, mode)
+}

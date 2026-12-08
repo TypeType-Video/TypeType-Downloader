@@ -17,6 +17,16 @@ func TestUsesRemoteMuxForHLSSelection(t *testing.T) {
 	}
 }
 
+func TestUsesRemoteMuxForAnExtensionlessHLSDelivery(t *testing.T) {
+	selection := &selector.Selection{
+		Video: typetype.VideoStreamItem{URL: "http://server:8080/media/m1_video", DeliveryMethod: "hls"},
+		Audio: typetype.AudioStreamItem{URL: "http://server:8080/media/m1_audio", DeliveryMethod: "progressive"},
+	}
+	if !usesRemoteMux(selection) {
+		t.Fatal("expected an HLS delivery to use remote mux")
+	}
+}
+
 func TestUsesRemoteMuxSkipsProgressiveSelection(t *testing.T) {
 	selection := &selector.Selection{
 		Video: typetype.VideoStreamItem{URL: "https://media.example/video.mp4"},
@@ -34,5 +44,18 @@ func TestMediaPathStripsFragment(t *testing.T) {
 	}
 	if want := "https://delivery.domand.nicovideo.jp/video.m3u8"; got != want {
 		t.Fatalf("mediaPath() = %q, want %q", got, want)
+	}
+}
+
+func TestNicoSourceSeesEveryNicoNicoLink(t *testing.T) {
+	for raw, want := range map[string]bool{
+		"https://www.nicovideo.jp/watch/sm9":          true,
+		"https://nico.ms/sm9":                         true,
+		"https://www.bilibili.com/video/BV1DMZFBFEx7": false,
+		"https://www.youtube.com/watch?v=WhWc3b3KhnY": false,
+	} {
+		if got := nicoSource(raw); got != want {
+			t.Errorf("nicoSource(%q) = %v", raw, got)
+		}
 	}
 }

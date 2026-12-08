@@ -214,13 +214,16 @@ func TestDownloadPartCountBoundsAudioFanout(t *testing.T) {
 	if got := downloadPartCount(Options{ExpectedBytes: 34 << 20}); got != 4 {
 		t.Fatalf("video parts = %d, want 4", got)
 	}
-	if got := downloadPartCount(Options{ExpectedBytes: 416 << 20}); got != 12 {
+	if got := downloadPartCount(Options{ExpectedBytes: 80 << 20}); got != 8 {
+		t.Fatalf("80 MiB parts = %d, want 8", got)
+	}
+	if got := downloadPartCount(Options{ExpectedBytes: 416 << 20}); got != 8 {
 		t.Fatalf("large video parts = %d, want 12", got)
 	}
 	if got := downloadPartCount(Options{AudioOnly: true, ExpectedBytes: 34 << 20, Parts: 6}); got != 6 {
 		t.Fatalf("explicit audio parts = %d, want 6", got)
 	}
-	if got := downloadPartCount(Options{ExpectedBytes: 1 << 30, Parts: 20}); got != 12 {
+	if got := downloadPartCount(Options{ExpectedBytes: 1 << 30, Parts: 20}); got != 8 {
 		t.Fatalf("capped parts = %d, want 12", got)
 	}
 }

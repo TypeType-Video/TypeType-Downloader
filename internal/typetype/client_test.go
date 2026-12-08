@@ -53,19 +53,24 @@ func TestFetchStreamForwardsAuthorization(t *testing.T) {
 	}
 }
 
-func TestFetchStreamKeepsGenericEndpointForOtherProviders(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/streams"; got != want {
-			t.Fatalf("path = %q, want %q", got, want)
+func TestFetchStreamUsesTheEndpointOfEachService(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://www.bilibili.com/video/BV1DMZFBFEx7": "/streams/bilibili",
+		"https://b23.tv/abc":                          "/streams/bilibili",
+		"https://www.nicovideo.jp/watch/sm9":          "/streams/niconico",
+		"https://example.com/video":                   "/streams",
+	} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != want {
+				t.Errorf("%s: path = %q, want %q", raw, r.URL.Path, want)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"id":"id","title":"Title","duration":1,"videoStreams":[],"videoOnlyStreams":[],"audioStreams":[],"hlsUrl":"","dashMpdUrl":""}`))
+		}))
+		if _, err := NewClient(server.URL).FetchStream(t.Context(), raw, ""); err != nil {
+			t.Error(err)
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"id":"id","title":"Title","duration":1,"videoStreams":[],"videoOnlyStreams":[],"audioStreams":[],"hlsUrl":"","dashMpdUrl":""}`))
-	}))
-	defer server.Close()
-	client := NewClient(server.URL)
-
-	if _, err := client.FetchStream(t.Context(), "https://www.nicovideo.jp/watch/sm9", ""); err != nil {
-		t.Fatal(err)
+		server.Close()
 	}
 }
 

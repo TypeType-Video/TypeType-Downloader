@@ -21,7 +21,7 @@ func requiresHeaderRange(rawURL string) bool {
 		return false
 	}
 	path := strings.TrimPrefix(parsed.EscapedPath(), "/")
-	if path == "proxy" || path == "proxy/nicovideo" {
+	if path == "proxy" || path == "proxy/nicovideo" || strings.HasPrefix(path, "media/") {
 		return true
 	}
 	host := strings.ToLower(parsed.Hostname())

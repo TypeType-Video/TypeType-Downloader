@@ -57,11 +57,22 @@ func (c *Client) FetchStream(ctx context.Context, rawURL string, authorization s
 
 func (c *Client) streamEndpoint(rawURL string) string {
 	path := "/streams"
-	parsed, err := url.Parse(rawURL)
-	if err == nil && isYouTubeHost(parsed.Hostname()) {
-		path = "/streams/youtube/sabr"
+	if parsed, err := url.Parse(rawURL); err == nil {
+		host := strings.ToLower(parsed.Hostname())
+		switch {
+		case isYouTubeHost(host):
+			path = "/streams/youtube/sabr"
+		case host == "b23.tv" || hasDomain(host, "bilibili.com") || hasDomain(host, "bilibili.tv"):
+			path = "/streams/bilibili"
+		case hasDomain(host, "nicovideo.jp") || host == "nico.ms":
+			path = "/streams/niconico"
+		}
 	}
 	return c.baseURL + path + "?url=" + url.QueryEscape(rawURL)
+}
+
+func hasDomain(host, domain string) bool {
+	return host == domain || strings.HasSuffix(host, "."+domain)
 }
 
 func isYouTubeHost(host string) bool {

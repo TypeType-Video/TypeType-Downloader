@@ -25,7 +25,7 @@ func (s *Server) artifact(w http.ResponseWriter, r *http.Request, id string) {
 	fileName := ""
 	if record.Resolved != nil && record.Resolved.FileName != "" {
 		fileName = record.Resolved.FileName
-		w.Header().Set("Content-Disposition", `attachment; filename="`+fileName+`"`)
+		w.Header().Set("Content-Disposition", artifact.Disposition(fileName))
 	}
 	saved := artifact.Saved{Backend: record.Storage, Location: record.Artifact}
 	if err := s.files.ServeHTTP(w, r, saved, fileName); err != nil {
