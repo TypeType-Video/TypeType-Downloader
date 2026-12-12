@@ -1,6 +1,6 @@
 clone:
   git:
-    image: woodpeckerci/plugin-git:2.10.0@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    image: woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
     settings:
       partial: false
       depth: 0
@@ -14,11 +14,11 @@ when:
 
 steps:
   - name: go
-    image: cgr.dev/chainguard/go:latest-dev@sha256:dba732c8ee8019e83e38c0690a853153ed6f3f55be22e60395578fdc9f967f7e
+    image: cgr.dev/chainguard/go:latest-dev@sha256:9a3aeabe6bc8661b95d2844ab8a5ded26c3c7c85d5c3a0adbe499e48fd1aec9f
     commands:
       - |
         set -eu
-        apk add --no-cache build-base pkgconf ffmpeg-8.1-dev
+        apk add --no-cache build-base pkgconf ffmpeg-9.0-dev
         test -z "$$(gofmt -l cmd internal)"
         go test ./...
         go build ./...
