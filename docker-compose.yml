@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17.11
+    image: postgres:17.12
     environment:
       POSTGRES_USER: ${DB_USER:-typetype}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
@@ -14,13 +14,13 @@ services:
       retries: 30
 
   dragonfly:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.0.2
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0
     command: ["--noversion_check"]
     ports:
       - "56379:6379"
 
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     ports:
       - "3900:3900"
       - "3901:3901"
